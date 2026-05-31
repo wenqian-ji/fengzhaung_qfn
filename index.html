@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QFN四方扁平无引脚封装</title>
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#0FC6C2',
+                        dark: '#1D2939',
+                        light: '#F9FAFB',
+                        accent: '#7B61FF',
+                        chip: '#374151',
+                        substrate: '#8B7355',
+                        goldWire: '#D4A017',
+                        moldDark: '#1a1a2e',
+                        padSilver: '#e8e8ee',
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.8s ease-in-out',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'float': 'float 5s ease-in-out infinite',
+                        'float-slow': 'float 8s ease-in-out infinite',
+                        'ping-highlight': 'pingHighlight 2s ease-in-out infinite',
+                        'draw-wire': 'drawWire 1s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+                        slideUp: { '0%': { transform: 'translateY(20px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } },
+                        float: { '0%,100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-10px)' } },
+                        pingHighlight: { '0%,100%': { opacity: '0.5' }, '50%': { opacity: '1' } },
+                        drawWire: { '0%': { strokeDashoffset: '200' }, '100%': { strokeDashoffset: '0' } },
+                    }
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .card-shadow {
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            }
+            .chip-shadow-3d {
+                box-shadow: 0 25px 40px -12px rgba(0, 0, 0, 0.35), 0 12px 18px -8px rgba(0, 0, 0, 0.2);
+            }
+            .animation-container {
+                position: relative;
+                width: 100%;
+                height: 400px;
+                overflow: hidden;
+            }
+            .package-part {
+                transition: all 0.7s ease-in-out;
+            }
+            .process-step-btn.active {
+                background-color: #165DFF !important;
+                color: white !important;
+                font-weight: 600;
+                box-shadow: 0 2px 8px rgba(22, 93, 255, 0.3);
+            }
+            .highlight-pulse {
+                animation: pingHighlight 2s ease-in-out infinite;
+            }
+            .perspective-1200 {
+                perspective: 1200px;
+            }
+        }
+    </style>
+</head>
+<body class="font-inter bg-gray-50 text-dark scroll-smooth">
+    <!-- 导航栏 -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md shadow-sm z-50 transition-all duration-300" id="navbar">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-microchip text-primary text-2xl"></i>
+                <h1 class="text-xl font-bold text-primary">QFN封装技术</h1>
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#overview" class="text-gray-600 hover:text-primary transition-colors font-medium">封装总览</a>
+                <a href="#structure" class="text-gray-600 hover:text-primary transition-colors font-medium">结构组成</a>
+                <a href="#process" class="text-gray-600 hover:text-primary transition-colors font-medium">工艺流程</a>
+                <a href="#advantages" class="text-gray-600 hover:text-primary transition-colors font-medium">技术特点</a>
+            </div>
+            <button class="md:hidden text-gray-600" id="mobile-menu-btn">
+                <i class="fa fa-bars text-xl"></i>
+            </button>
+        </div>
+        <div class="md:hidden hidden bg-white border-t shadow-lg" id="mobile-menu">
+            <div class="flex flex-col px-4 py-2 space-y-2">
+                <a href="#overview" class="text-gray-600 hover:text-primary py-2">封装总览</a>
+                <a href="#structure" class="text-gray-600 hover:text-primary py-2">结构组成</a>
+                <a href="#process" class="text-gray-600 hover:text-primary py-2">工艺流程</a>
+                <a href="#advantages" class="text-gray-600 hover:text-primary py-2">技术特点</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 英雄区域 -->
+    <header class="pt-24 pb-16 bg-gradient-to-br from-primary/90 to-accent/90 text-white relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10">
+            <div class="absolute top-10 left-10 w-72 h-72 border-2 border-white rounded-full"></div>
+            <div class="absolute bottom-10 right-10 w-52 h-52 border-2 border-white rounded-full"></div>
+        </div>
+        <div class="container mx-auto px-4 relative z-10">
+            <div class="max-w-4xl mx-auto text-center">
+                <h1 class="text-[clamp(2.5rem,5vw,4rem)] font-bold mb-6 animate-fade-in">QFN四方扁平无引脚封装</h1>
+                <p class="text-xl mb-4 opacity-90 animate-slide-up">Quad Flat No-leads — <span class="font-bold underline decoration-white/50 underline-offset-4">底部焊盘</span>表面贴装封装</p>
+                <p class="text-sm opacity-75 mb-8 animate-slide-up">无外伸引脚 · 中央散热焊盘 · 镀镍钯金处理 · 适用于便携式电子设备</p>
+                <div class="flex flex-wrap justify-center gap-4 animate-slide-up" style="animation-delay:0.2s">
+                    <a href="#overview" class="bg-white text-primary px-6 py-3 rounded-lg font-medium hover:bg-gray-100 transition-colors shadow-lg"><i class="fa fa-eye mr-2"></i>封装总览</a>
+                    <a href="#process" class="bg-white/20 backdrop-blur-sm text-white px-6 py-3 rounded-lg font-medium hover:bg-white/30 transition-colors border border-white/30"><i class="fa fa-play-circle mr-2"></i>工艺流程动画</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 封装总览 - 双视角3D展示 -->
+    <section id="overview" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold text-center mb-2">QFN封装总览</h2>
+                <p class="text-center text-gray-500 mb-4 max-w-3xl mx-auto">四方扁平无引脚封装（Quad Flat No-leads）最显著的特征是<span class="text-primary font-semibold">无外伸引脚</span>，焊盘位于封装体底部四周，中央设有大面积裸露散热焊盘。</p>
+                <p class="text-center text-gray-400 text-sm mb-12">💡 移动鼠标旋转芯片，查看顶部与底部立体细节</p>
+
+                <!-- 双视角展示 -->
+                <div class="flex flex-col lg:flex-row items-center justify-center gap-16 mb-12">
+                    <!-- 左侧：顶部视图 -->
+                    <div class="perspective-1200 animate-float" id="qfn-top-container">
+                        <div class="chip-shadow-3d rounded-xl" style="transition: transform 0.15s ease-out;" id="qfn-top-chip">
+                            <svg viewBox="0 0 350 350" class="w-72 h-72 md:w-80 md:h-80">
+                                <defs>
+                                    <linearGradient id="qfnTopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#3a3a50"/>
+                                        <stop offset="40%" stop-color="#252538"/>
+                                        <stop offset="100%" stop-color="#151520"/>
+                                    </linearGradient>
+                                    <linearGradient id="qfnSideGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" stop-color="#1a1a2a"/>
+                                        <stop offset="100%" stop-color="#0a0a14"/>
+                                    </linearGradient>
+                                    <filter id="shadowQfn">
+                                        <feDropShadow dx="6" dy="10" stdDeviation="8" flood-color="#000" flood-opacity="0.4"/>
+                                    </filter>
+                                </defs>
+                                <!-- PCB参考 -->
+                                <rect x="40" y="275" width="270" height="6" rx="2" fill="#e5e7eb" opacity="0.4"/>
+                                <text x="175" y="300" fill="#9ca3af" font-size="10" text-anchor="middle">PCB表面</text>
+                                <!-- 封装体顶面 -->
+                                <polygon points="60,55 290,55 290,260 60,260" fill="url(#qfnTopGrad)" filter="url(#shadowQfn)"/>
+                                <polygon points="68,62 282,62 282,248 68,248" fill="white" fill-opacity="0.03"/>
+                                <!-- 切角标记（引脚1） -->
+                                <polygon points="60,240 60,260 80,260" fill="#333344"/>
+                                <!-- 前面 -->
+                                <polygon points="60,260 290,260 290,272 60,272" fill="url(#qfnSideGrad)"/>
+                                <!-- 右面 -->
+                                <polygon points="290,55 290,260 290,272 302,67" fill="#0d0d1a"/>
+                                <!-- 侧面隐约可见的焊盘 -->
+                                <g opacity="0.25">
+                                    <rect x="58" y="75" width="6" height="14" rx="1" fill="#b0b0b8"/>
+                                    <rect x="58" y="100" width="6" height="14" rx="1" fill="#b0b0b8"/>
+                                    <rect x="58" y="125" width="6" height="14" rx="1" fill="#b0b0b8"/>
+                                    <rect x="58" y="150" width="6" height="14" rx="1" fill="#b0b0b8"/>
+                                    <rect x="58" y="175" width="6" height="14" rx="1" fill="#b0b0b8"/>
+                                    <rect x="58" y="200" width="6" height="14" rx="1" fill="#b0b0b8"/>
+                                    <rect x="58" y="225" width="6" height="14" rx="1" fill="#b0b0b8"/>
+                                </g>
+                                <!-- 标记 -->
+                                <circle cx="100" cy="90" r="7" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+                                <circle cx="100" cy="90" r="3" fill="rgba(255,255,255,0.2)"/>
+                                <text x="175" y="170" fill="rgba(255,255,255,0.55)" font-size="18" text-anchor="middle" font-family="monospace" font-weight="bold">QFN-32</text>
+                                <text x="175" y="195" fill="rgba(255,255,255,0.2)" font-size="10" text-anchor="middle" font-family="monospace">NO-LEADS</text>
+                                <text x="30" y="80" fill="#165DFF" font-size="10" font-weight="bold" class="highlight-pulse">顶部视图</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- 右侧：底部视图 -->
+                    <div class="perspective-1200 animate-float-slow" id="qfn-bottom-container">
+                        <div class="chip-shadow-3d rounded-xl" style="transition: transform 0.15s ease-out;" id="qfn-bottom-chip">
+                            <svg viewBox="0 0 350 350" class="w-72 h-72 md:w-80 md:h-80">
+                                <defs>
+                                    <linearGradient id="qfnBottomGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#353545"/>
+                                        <stop offset="100%" stop-color="#1a1a28"/>
+                                    </linearGradient>
+                                    <filter id="shadowQfn2">
+                                        <feDropShadow dx="6" dy="10" stdDeviation="8" flood-color="#000" flood-opacity="0.4"/>
+                                    </filter>
+                                </defs>
+                                <rect x="40" y="275" width="270" height="6" rx="2" fill="#e5e7eb" opacity="0.4"/>
+                                <text x="175" y="300" fill="#9ca3af" font-size="10" text-anchor="middle">PCB表面</text>
+                                <!-- 封装体底部 -->
+                                <polygon points="60,55 290,55 290,260 60,260" fill="url(#qfnBottomGrad)" filter="url(#shadowQfn2)"/>
+                                <!-- 中央大散热焊盘 -->
+                                <rect x="105" y="100" width="140" height="140" rx="3" fill="#e0e0e8" stroke="#c8c8d4" stroke-width="1.5"/>
+                                <text x="175" y="175" fill="#888" font-size="11" text-anchor="middle" font-weight="bold">散热焊盘</text>
+                                <text x="175" y="192" fill="#aaa" font-size="8" text-anchor="middle">Exposed Pad</text>
+                                <!-- 四周I/O焊盘 -->
+                                <g fill="#f5f5f8" stroke="#d0d0d8" stroke-width="1">
+                                    <rect x="60" y="68" width="22" height="14" rx="2"/><rect x="60" y="93" width="22" height="14" rx="2"/>
+                                    <rect x="60" y="118" width="22" height="14" rx="2"/><rect x="60" y="143" width="22" height="14" rx="2"/>
+                                    <rect x="60" y="168" width="22" height="14" rx="2"/><rect x="60" y="193" width="22" height="14" rx="2"/>
+                                    <rect x="60" y="218" width="22" height="14" rx="2"/><rect x="60" y="243" width="22" height="14" rx="2"/>
+                                    <rect x="268" y="68" width="22" height="14" rx="2"/><rect x="268" y="93" width="22" height="14" rx="2"/>
+                                    <rect x="268" y="118" width="22" height="14" rx="2"/><rect x="268" y="143" width="22" height="14" rx="2"/>
+                                    <rect x="268" y="168" width="22" height="14" rx="2"/><rect x="268" y="193" width="22" height="14" rx="2"/>
+                                    <rect x="268" y="218" width="22" height="14" rx="2"/><rect x="268" y="243" width="22" height="14" rx="2"/>
+                                    <rect x="85" y="55" width="14" height="22" rx="2"/><rect x="110" y="55" width="14" height="22" rx="2"/>
+                                    <rect x="135" y="55" width="14" height="22" rx="2"/><rect x="160" y="55" width="14" height="22" rx="2"/>
+                                    <rect x="185" y="55" width="14" height="22" rx="2"/><rect x="210" y="55" width="14" height="22" rx="2"/>
+                                    <rect x="235" y="55" width="14" height="22" rx="2"/><rect x="260" y="55" width="14" height="22" rx="2"/>
+                                    <rect x="85" y="273" width="14" height="22" rx="2"/><rect x="110" y="273" width="14" height="22" rx="2"/>
+                                    <rect x="135" y="273" width="14" height="22" rx="2"/><rect x="160" y="273" width="14" height="22" rx="2"/>
+                                    <rect x="185" y="273" width="14" height="22" rx="2"/><rect x="210" y="273" width="14" height="22" rx="2"/>
+                                    <rect x="235" y="273" width="14" height="22" rx="2"/><rect x="260" y="273" width="14" height="22" rx="2"/>
+                                </g>
+                                <!-- 前面 -->
+                                <polygon points="60,260 290,260 290,272 60,272" fill="#1a1a28"/>
+                                <polygon points="290,55 290,260 290,272 302,67" fill="#0d0d14"/>
+                                <text x="30" y="80" fill="#059669" font-size="10" font-weight="bold" class="highlight-pulse">底部视图</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-center text-gray-500 text-lg">QFN封装 · 顶部与底部视图</p>
+
+                <!-- 关键参数 -->
+                <div class="grid md:grid-cols-2 gap-12 items-center mt-12">
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-4 text-primary">什么是QFN封装？</h3>
+                        <p class="text-gray-700 mb-4 leading-relaxed">QFN（Quad Flat No-leads）是一种<strong class="text-primary">无外伸引脚</strong>的先进表面贴装封装。焊盘位于封装体<strong>底部四周</strong>，中央设有<strong>大面积裸露散热焊盘</strong>，直接与PCB焊接，提供优异的散热和电气性能。</p>
+                        <p class="text-gray-700 mb-6 leading-relaxed">QFN封装尺寸小、重量轻、电气性能好、散热性能优异，广泛应用于<strong>手机、平板电脑、无线通信设备</strong>等便携式电子产品。</p>
+                        <div class="grid grid-cols-2 gap-3 mb-6">
+                            <div class="bg-blue-50 p-3 rounded-lg border border-blue-100"><h4 class="font-semibold text-primary text-sm">引脚数量</h4><p class="text-gray-600 text-xs">8~100引脚</p></div>
+                            <div class="bg-blue-50 p-3 rounded-lg border border-blue-100"><h4 class="font-semibold text-primary text-sm">引脚间距</h4><p class="text-gray-600 text-xs">0.4mm~1.0mm</p></div>
+                            <div class="bg-blue-50 p-3 rounded-lg border border-blue-100"><h4 class="font-semibold text-primary text-sm">封装厚度</h4><p class="text-gray-600 text-xs">0.8~1.4mm</p></div>
+                            <div class="bg-blue-50 p-3 rounded-lg border border-blue-100"><h4 class="font-semibold text-primary text-sm">焊盘处理</h4><p class="text-gray-600 text-xs font-medium text-primary">镀镍钯金 (NiPdAu)</p></div>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-amber-700 text-sm mb-1">底部焊盘的关键作用</h4>
+                            <p class="text-amber-600 text-xs">中央散热焊盘直接与芯片背面连接，提供<strong>高效散热路径</strong>，同时可作为接地参考平面，降低寄生电感。</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl card-shadow">
+                        <h3 class="text-xl font-semibold mb-4 text-primary">QFN封装关键特征</h3>
+                        <ul class="space-y-3 text-gray-700 text-sm">
+                            <li class="flex items-start space-x-3"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span>无引脚设计，焊盘位于封装底部四周</span></li>
+                            <li class="flex items-start space-x-3"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span>中央大面积裸露散热焊盘，提供优异散热</span></li>
+                            <li class="flex items-start space-x-3"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span>封装尺寸小，占用PCB空间少</span></li>
+                            <li class="flex items-start space-x-3"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span>极短电气路径，优良高频性能</span></li>
+                            <li class="flex items-start space-x-3"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span>低寄生电感和电容</span></li>
+                            <li class="flex items-start space-x-3"><i class="fa fa-check-circle text-green-500 mt-0.5"></i><span>镀镍钯金表面处理，优良可焊性</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 结构组成 -->
+    <section id="structure" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold text-center mb-4">QFN封装结构组成</h2>
+                <p class="text-center text-gray-500 mb-16 max-w-2xl mx-auto">点击按钮逐层展示QFN内部结构，注意<span class="text-primary font-semibold">底部焊盘始终外露</span>，塑封料仅包裹上方</p>
+                <div class="grid md:grid-cols-2 gap-12 items-start">
+                    <div>
+                        <div class="relative bg-white rounded-xl p-6 card-shadow">
+                            <svg viewBox="0 0 800 440" class="w-full h-auto" id="structure-svg">
+                                <defs><pattern id="grid4" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0 L0 0 0 25" fill="none" stroke="#e5e7eb" stroke-width="0.5"/></pattern></defs>
+                                <rect width="800" height="440" fill="url(#grid4)" opacity="0.4"/>
+                                <!-- 基板 -->
+                                <rect x="180" y="260" width="440" height="40" rx="3" fill="#8B7355" id="substrate" class="package-part" style="opacity:0;"/>
+                                <text x="400" y="285" fill="white" font-size="11" text-anchor="middle" id="substrate-label" class="package-part" style="opacity:0;">玻璃环氧树脂基板</text>
+                                <!-- 底部中央散热焊盘 -->
+                                <rect x="280" y="300" width="240" height="18" rx="3" fill="#e0e0e8" stroke="#c0c0cc" stroke-width="1.5" id="thermal-pad" class="package-part" style="opacity:0;"/>
+                                <text x="400" y="313" fill="#666" font-size="9" text-anchor="middle" id="thermal-label" class="package-part" style="opacity:0;">中央散热焊盘 (Exposed Pad)</text>
+                                <!-- 底部I/O焊盘 -->
+                                <g id="io-pads-group" class="package-part" style="opacity:0;">
+                                    <rect x="180" y="300" width="40" height="18" rx="2" fill="#f0f0f4" stroke="#d0d0d8" stroke-width="1"/>
+                                    <rect x="230" y="300" width="40" height="18" rx="2" fill="#f0f0f4" stroke="#d0d0d8" stroke-width="1"/>
+                                    <rect x="530" y="300" width="40" height="18" rx="2" fill="#f0f0f4" stroke="#d0d0d8" stroke-width="1"/>
+                                    <rect x="580" y="300" width="40" height="18" rx="2" fill="#f0f0f4" stroke="#d0d0d8" stroke-width="1"/>
+                                </g>
+                                <!-- 芯片 -->
+                                <rect x="310" y="180" width="180" height="80" rx="4" fill="#4B5563" id="die" class="package-part" style="opacity:0; transform:translateY(30px);"/>
+                                <!-- 导电胶 -->
+                                <rect x="330" y="260" width="140" height="10" rx="2" fill="#D1D5DB" id="die-attach" class="package-part" style="opacity:0;"/>
+                                <!-- 键合线 -->
+                                <g id="bonding-wires-group" class="package-part" style="opacity:0;">
+                                    <path d="M310,200 L230,210 L220,270" fill="none" stroke="#D4A017" stroke-width="2.2" stroke-dasharray="120" stroke-dashoffset="120"/>
+                                    <path d="M310,230 L240,235 L230,270" fill="none" stroke="#D4A017" stroke-width="2.2" stroke-dasharray="120" stroke-dashoffset="120"/>
+                                    <path d="M490,200 L570,210 L580,270" fill="none" stroke="#D4A017" stroke-width="2.2" stroke-dasharray="120" stroke-dashoffset="120"/>
+                                    <path d="M490,230 L560,235 L570,270" fill="none" stroke="#D4A017" stroke-width="2.2" stroke-dasharray="120" stroke-dashoffset="120"/>
+                                </g>
+                                <!-- 塑封料（仅包裹上方，底部焊盘外露） -->
+                                <rect x="160" y="90" width="480" height="175" rx="10" fill="#1F2937" fill-opacity="0.75" id="mold-compound" class="package-part" style="opacity:0;"/>
+                                <rect x="170" y="96" width="460" height="35" rx="7" fill="white" fill-opacity="0.05" id="mold-highlight" class="package-part" style="opacity:0;"/>
+                                <!-- 标注 -->
+                                <g id="annotations" class="package-part" style="opacity:0;">
+                                    <text x="400" y="350" fill="#374151" font-size="12" font-weight="600" text-anchor="middle">底部焊盘始终外露（镀镍钯金处理）</text>
+                                    <line x1="400" y1="300" x2="400" y2="340" stroke="#059669" stroke-width="1" stroke-dasharray="3,3"/>
+                                </g>
+                            </svg>
+                            <div class="mt-4 text-center text-gray-500 text-sm">QFN内部结构示意图（横截面）· 底部焊盘完全外露</div>
+                            <div class="flex flex-wrap justify-center gap-2 mt-4">
+                                <button onclick="animateStructure()" class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90"><i class="fa fa-play mr-1"></i>逐层展示</button>
+                                <button onclick="resetStructure()" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-300"><i class="fa fa-refresh mr-1"></i>重置</button>
+                                <button onclick="showAllStructure()" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-300"><i class="fa fa-eye mr-1"></i>全部显示</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-6 text-primary">QFN封装的主要组成</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start space-x-4 bg-white p-4 rounded-lg card-shadow"><div class="bg-primary/10 p-3 rounded-full text-primary"><i class="fa fa-clone text-xl"></i></div><div><h4 class="font-semibold text-lg">基板 (Substrate)</h4><p class="text-gray-600 text-sm"><strong>玻璃环氧树脂</strong>印制基板，底部制作散热焊盘与I/O焊盘。</p></div></div>
+                            <div class="flex items-start space-x-4 bg-white p-4 rounded-lg card-shadow"><div class="bg-primary/10 p-3 rounded-full text-primary"><i class="fa fa-square text-xl"></i></div><div><h4 class="font-semibold text-lg">中央散热焊盘</h4><p class="text-gray-600 text-sm">大面积裸露金属焊盘，<strong>镀镍钯金</strong>处理，提供散热与接地。</p></div></div>
+                            <div class="flex items-start space-x-4 bg-white p-4 rounded-lg card-shadow"><div class="bg-primary/10 p-3 rounded-full text-primary"><i class="fa fa-th text-xl"></i></div><div><h4 class="font-semibold text-lg">I/O端子焊盘</h4><p class="text-gray-600 text-sm">底部四周环绕排列，<strong>镀镍钯金</strong>可焊性处理。</p></div></div>
+                            <div class="flex items-start space-x-4 bg-white p-4 rounded-lg card-shadow"><div class="bg-primary/10 p-3 rounded-full text-primary"><i class="fa fa-microchip text-xl"></i></div><div><h4 class="font-semibold text-lg">芯片 (Die)</h4><p class="text-gray-600 text-sm">通过<strong>高导热导电胶</strong>固定于散热焊盘上方。</p></div></div>
+                            <div class="flex items-start space-x-4 bg-white p-4 rounded-lg card-shadow"><div class="bg-primary/10 p-3 rounded-full text-primary"><i class="fa fa-link text-xl"></i></div><div><h4 class="font-semibold text-lg">键合线</h4><p class="text-gray-600 text-sm">金丝或铜丝，连接芯片焊区与外围I/O端子。</p></div></div>
+                            <div class="flex items-start space-x-4 bg-white p-4 rounded-lg card-shadow"><div class="bg-primary/10 p-3 rounded-full text-primary"><i class="fa fa-cube text-xl"></i></div><div><h4 class="font-semibold text-lg">塑封料</h4><p class="text-gray-600 text-sm">热固性环氧树脂，<strong>仅包裹上方</strong>，底部焊盘完全外露。</p></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 工艺流程 -->
+    <section id="process" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold text-center mb-4">QFN封装工艺流程</h2>
+                <p class="text-center text-gray-500 mb-12 max-w-3xl mx-auto">塑料QFN工艺核心：基板制备 + 镀镍钯金处理 + 高导热导电胶贴片 + 金丝/铜丝键合 + 塑封固化<span class="text-primary font-semibold">（仅底部焊盘外露）</span>+ 切割分离与测试</p>
+                <div class="flex justify-center mb-8 overflow-x-auto pb-2">
+                    <div class="inline-flex bg-gray-100 rounded-lg p-1 flex-shrink-0">
+                        <button id="step-btn-1" class="process-step-btn active px-3 md:px-5 py-2.5 rounded-md text-sm md:text-base font-medium">1. 基板制备</button>
+                        <button id="step-btn-2" class="process-step-btn px-3 md:px-5 py-2.5 rounded-md text-sm md:text-base text-gray-600 font-medium">2. 芯片粘贴</button>
+                        <button id="step-btn-3" class="process-step-btn px-3 md:px-5 py-2.5 rounded-md text-sm md:text-base text-gray-600 font-medium">3. 金丝/铜丝键合</button>
+                        <button id="step-btn-4" class="process-step-btn px-3 md:px-5 py-2.5 rounded-md text-sm md:text-base text-gray-600 font-medium">4. 塑封固化</button>
+                        <button id="step-btn-5" class="process-step-btn px-3 md:px-5 py-2.5 rounded-md text-sm md:text-base text-gray-600 font-medium">5. 切割打标与测试</button>
+                    </div>
+                </div>
+
+                <div class="animation-container bg-gray-50 rounded-xl card-shadow overflow-hidden relative" id="process-animation">
+                    <!-- 步骤1：基板制备 -->
+                    <div id="step-1" class="process-step-content absolute inset-0 p-6 md:p-8 flex items-center">
+                        <div class="grid md:grid-cols-2 gap-6 w-full items-center">
+                            <div>
+                                <span class="inline-block bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium mb-3">步骤 1</span>
+                                <h3 class="text-2xl font-semibold mb-3">基板制备与焊盘制作</h3>
+                                <p class="text-gray-700 mb-4 leading-relaxed">制备<strong>玻璃环氧树脂印制基板</strong>，在基板底部制作<strong>中央大面积外露散热焊盘</strong>与<strong>外围环绕I/O端子焊盘</strong>。表面进行<strong class="text-primary">镀镍钯金（NiPdAu）</strong>可焊性处理。</p>
+                                <ul class="text-gray-600 space-y-2 text-sm">
+                                    <li class="flex items-center"><i class="fa fa-check text-green-500 mr-2"></i>玻璃环氧树脂基板，耐热性好</li>
+                                    <li class="flex items-center"><i class="fa fa-check text-green-500 mr-2"></i>镀镍钯金处理，优良可焊性</li>
+                                    <li class="flex items-center"><i class="fa fa-check text-green-500 mr-2"></i>散热焊盘尺寸优化热管理</li>
+                                </ul>
+                            </div>
+                            <div class="flex justify-center"><svg width="280" height="220" viewBox="0 0 300 220"><rect x="50" y="100" width="200" height="30" rx="3" fill="#8B7355"/><text x="150" y="119" fill="white" font-size="10" text-anchor="middle">玻璃环氧树脂基板</text><rect x="90" y="130" width="120" height="14" rx="3" fill="#e0e0e8" stroke="#c0c0cc" stroke-width="1.5"/><text x="150" y="140" fill="#666" font-size="7" text-anchor="middle">散热焊盘</text><rect x="50" y="130" width="28" height="14" rx="2" fill="#f5f5f8" stroke="#d0d0d8"/><rect x="222" y="130" width="28" height="14" rx="2" fill="#f5f5f8" stroke="#d0d0d8"/><text x="150" y="60" fill="#165DFF" font-size="9" font-weight="bold">镀镍钯金处理</text><line x1="150" y1="65" x2="150" y2="95" stroke="#165DFF" stroke-width="1.5" stroke-dasharray="3,3"/><text x="150" y="180" fill="#6B7280" font-size="11" text-anchor="middle">基板制备示意图</text></svg></div>
+                        </div>
+                    </div>
+                    <!-- 步骤2：芯片粘贴 -->
+                    <div id="step-2" class="process-step-content absolute inset-0 p-6 md:p-8 hidden flex items-center">
+                        <div class="grid md:grid-cols-2 gap-6 w-full items-center">
+                            <div><span class="inline-block bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium mb-3">步骤 2</span><h3 class="text-2xl font-semibold mb-3">芯片粘贴 (Die Attach)</h3><p class="text-gray-700 mb-4">使用<strong>高导热导电胶</strong>将芯片精确固定于基板中央的<strong>散热焊盘对应位置</strong>，确保芯片背面与散热焊盘良好热接触。</p><ul class="text-gray-600 space-y-2 text-sm"><li class="flex items-center"><i class="fa fa-check text-green-500 mr-2"></i>高导热导电胶，热导率>2W/m·K</li><li class="flex items-center"><i class="fa fa-check text-green-500 mr-2"></i>固化温度150~175°C</li></ul></div>
+                            <div class="flex justify-center"><svg width="260" height="200" viewBox="0 0 260 200"><rect x="50" y="130" width="160" height="25" rx="3" fill="#8B7355"/><rect x="85" y="155" width="90" height="10" rx="2" fill="#e0e0e8"/><rect x="85" y="110" width="90" height="10" rx="2" fill="#D1D5DB" id="qfn-adh" style="opacity:0;"/><rect x="85" y="55" width="90" height="42" rx="4" fill="#4B5563" id="qfn-die" style="transform:translateY(-45px);transition:transform 1s;"/><text x="130" y="185" fill="#6B7280" font-size="10" text-anchor="middle">芯片粘贴（高导热导电胶）</text></svg></div>
+                        </div>
+                    </div>
+                    <!-- 步骤3：键合 -->
+                    <div id="step-3" class="process-step-content absolute inset-0 p-6 md:p-8 hidden flex items-center">
+                        <div class="grid md:grid-cols-2 gap-6 w-full items-center">
+                            <div><span class="inline-block bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium mb-3">步骤 3</span><h3 class="text-2xl font-semibold mb-3">金丝球焊 / 铜丝键合</h3><p class="text-gray-700 mb-4">通过<strong>金丝球焊</strong>或<strong>铜丝键合</strong>实现芯片焊区与外围I/O端子的电气连接，线径18~50μm。</p><ul class="text-gray-600 space-y-2 text-sm"><li class="flex items-center"><i class="fa fa-check text-green-500 mr-2"></i>键合温度150~200°C</li><li class="flex items-center"><i class="fa fa-check text-green-500 mr-2"></i>焊线弧高一致，避免塌丝</li></ul></div>
+                            <div class="flex justify-center"><svg width="260" height="200" viewBox="0 0 260 200"><rect x="50" y="130" width="160" height="25" rx="2" fill="#8B7355"/><rect x="85" y="110" width="90" height="8" fill="#D1D5DB"/><rect x="85" y="62" width="90" height="40" fill="#4B5563" rx="3"/><path d="M70,135 Q90,75 105,72" fill="none" stroke="#D4A017" stroke-width="2" id="qfn-w1" stroke-dasharray="90" stroke-dashoffset="90"/><path d="M190,135 Q170,75 155,72" fill="none" stroke="#D4A017" stroke-width="2" id="qfn-w2" stroke-dasharray="90" stroke-dashoffset="90"/><text x="130" y="180" fill="#6B7280" font-size="10" text-anchor="middle">金丝/铜丝键合</text></svg></div>
+                        </div>
+                    </div>
+                    <!-- 步骤4：塑封固化 -->
+                    <div id="step-4" class="process-step-content absolute inset-0 p-6 md:p-8 hidden flex items-center">
+                        <div class="grid md:grid-cols-2 gap-6 w-full items-center">
+                            <div><span class="inline-block bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium mb-3">步骤 4</span><h3 class="text-2xl font-semibold mb-3">塑封固化</h3><p class="text-gray-700 mb-4">将基板放入模具，加热至<strong>150~180°C</strong>，注入<strong>热固性环氧树脂模塑料</strong>，保温加压<strong>2~3分钟</strong>完成固化，<strong class="text-primary">仅保留底部散热焊盘与I/O端子外露</strong>。</p><ul class="text-gray-600 space-y-2 text-sm"><li class="flex items-center"><i class="fa fa-check text-green-500 mr-2"></i>模具温度150~180°C</li><li class="flex items-center"><i class="fa fa-check text-green-500 mr-2"></i>底部焊盘完全外露，保证可焊性</li></ul></div>
+                            <div class="flex justify-center"><svg width="260" height="200" viewBox="0 0 260 200"><rect x="50" y="135" width="160" height="22" rx="2" fill="#8B7355"/><rect x="80" y="157" width="100" height="8" fill="#e0e0e8"/><rect x="85" y="115" width="90" height="8" fill="#D1D5DB"/><rect x="85" y="70" width="90" height="38" fill="#4B5563" rx="3"/><path d="M70,140 Q90,80 105,78" fill="none" stroke="#D4A017" stroke-width="1.6"/><path d="M190,140 Q170,80 155,78" fill="none" stroke="#D4A017" stroke-width="1.6"/><rect x="40" y="45" width="180" height="95" rx="8" fill="#1F2937" fill-opacity="0.75" id="qfn-mold" style="transform:scale(0);transform-origin:top center;transition:transform 1s;"/><text x="130" y="185" fill="#6B7280" font-size="10" text-anchor="middle">塑封固化（底部焊盘外露）</text></svg></div>
+                        </div>
+                    </div>
+                    <!-- 步骤5：切割打标与测试 -->
+                    <div id="step-5" class="process-step-content absolute inset-0 p-6 md:p-8 hidden flex items-center">
+                        <div class="grid md:grid-cols-2 gap-6 w-full items-center">
+                            <div><span class="inline-block bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium mb-3">步骤 5</span><h3 class="text-2xl font-semibold mb-3">激光打标、切割分离与测试</h3><p class="text-gray-700 mb-4">固化后进行<strong>激光打标</strong>、<strong>切割分离</strong>成单个器件。最后进行<strong class="text-primary">高温老化、电性能测试、外观检验与可焊性验证</strong>。</p><ul class="text-gray-600 space-y-1.5 text-sm"><li class="flex items-center"><i class="fa fa-check text-green-500 mr-2"></i>激光打标，清晰耐久</li><li class="flex items-center"><i class="fa fa-check text-green-500 mr-2"></i>高温老化：125°C/168h</li><li class="flex items-center"><i class="fa fa-check text-green-500 mr-2"></i>电测试、可焊性验证</li></ul></div>
+                            <div class="flex justify-center"><svg width="260" height="200" viewBox="0 0 260 200"><rect x="50" y="50" width="160" height="100" rx="8" fill="#1F2937" fill-opacity="0.8"/><rect x="80" y="155" width="100" height="8" rx="2" fill="#e0e0e8"/><rect x="50" y="155" width="22" height="8" rx="1" fill="#f0f0f4"/><rect x="188" y="155" width="22" height="8" rx="1" fill="#f0f0f4"/><text x="130" y="108" fill="white" font-size="14" text-anchor="middle" font-weight="bold" id="qfn-mark">QFN-32</text><text x="130" y="125" fill="rgba(255,255,255,0.4)" font-size="8" text-anchor="middle">NiPdAu</text><text x="130" y="185" fill="#6B7280" font-size="10" text-anchor="middle">切割打标与测试完成品</text></svg></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-center mt-8 space-x-3">
+                    <button id="prev-step" class="bg-gray-200 text-gray-700 px-5 py-2.5 rounded-lg font-medium hover:bg-gray-300 disabled:opacity-40 disabled:cursor-not-allowed" disabled><i class="fa fa-arrow-left mr-2"></i>上一步</button>
+                    <button id="play-animation" class="bg-primary text-white px-5 py-2.5 rounded-lg font-medium hover:bg-primary/90 shadow-md"><i class="fa fa-play mr-2"></i>自动播放</button>
+                    <button id="next-step" class="bg-primary text-white px-5 py-2.5 rounded-lg font-medium hover:bg-primary/90 shadow-md">下一步<i class="fa fa-arrow-right ml-2"></i></button>
+                </div>
+                <div class="flex justify-center mt-6 space-x-2">
+                    <div class="w-3 h-3 rounded-full bg-primary transition-all" id="indicator-1"></div><div class="w-3 h-3 rounded-full bg-gray-300" id="indicator-2"></div><div class="w-3 h-3 rounded-full bg-gray-300" id="indicator-3"></div><div class="w-3 h-3 rounded-full bg-gray-300" id="indicator-4"></div><div class="w-3 h-3 rounded-full bg-gray-300" id="indicator-5"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 技术特点 -->
+    <section id="advantages" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold text-center mb-4">QFN封装技术特点</h2>
+                <p class="text-center text-gray-500 mb-16">无引脚设计 + 底部散热焊盘 + 镀镍钯金处理，使QFN成为便携式电子产品的理想封装</p>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="bg-white rounded-xl p-6 card-shadow"><div class="bg-blue-50 w-16 h-16 rounded-full flex items-center justify-center mb-6"><i class="fa fa-compress text-primary text-2xl"></i></div><h3 class="text-xl font-semibold mb-3">超小尺寸</h3><p class="text-gray-600 text-sm">无外伸引脚，封装尺寸接近芯片尺寸，大幅节省PCB空间。</p></div>
+                    <div class="bg-white rounded-xl p-6 card-shadow"><div class="bg-blue-50 w-16 h-16 rounded-full flex items-center justify-center mb-6"><i class="fa fa-thermometer-half text-primary text-2xl"></i></div><h3 class="text-xl font-semibold mb-3">优异散热</h3><p class="text-gray-600 text-sm">中央大面积裸露散热焊盘直接导热至PCB，散热性能提升3~5倍。</p></div>
+                    <div class="bg-white rounded-xl p-6 card-shadow"><div class="bg-blue-50 w-16 h-16 rounded-full flex items-center justify-center mb-6"><i class="fa fa-bolt text-primary text-2xl"></i></div><h3 class="text-xl font-semibold mb-3">卓越电气性能</h3><p class="text-gray-600 text-sm">极短电气路径，低寄生电感电容，适合高速和射频应用。</p></div>
+                    <div class="bg-white rounded-xl p-6 card-shadow"><div class="bg-blue-50 w-16 h-16 rounded-full flex items-center justify-center mb-6"><i class="fa fa-shield text-primary text-2xl"></i></div><h3 class="text-xl font-semibold mb-3">高可靠性</h3><p class="text-gray-600 text-sm">镀镍钯金表面处理，优良可焊性和抗腐蚀性，焊点可靠性高。</p></div>
+                    <div class="bg-white rounded-xl p-6 card-shadow"><div class="bg-blue-50 w-16 h-16 rounded-full flex items-center justify-center mb-6"><i class="fa fa-industry text-primary text-2xl"></i></div><h3 class="text-xl font-semibold mb-3">适合自动化</h3><p class="text-gray-600 text-sm">标准尺寸，兼容SMT贴片设备，底部焊盘设计便于自动化焊接。</p></div>
+                    <div class="bg-white rounded-xl p-6 card-shadow"><div class="bg-blue-50 w-16 h-16 rounded-full flex items-center justify-center mb-6"><i class="fa fa-money text-primary text-2xl"></i></div><h3 class="text-xl font-semibold mb-3">成本效益高</h3><p class="text-gray-600 text-sm">无需引线框架，材料成本低，工艺成熟，良率高。</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-dark text-white py-12">
+        <div class="container mx-auto px-4 max-w-6xl">
+            <div class="flex flex-col md:flex-row justify-between gap-8">
+                <div class="max-w-md"><div class="flex items-center space-x-2 mb-4"><i class="fa fa-microchip text-primary text-2xl"></i><h2 class="text-xl font-bold">QFN封装技术</h2></div><p class="text-gray-400 text-sm">四方扁平无引脚封装 · 底部焊盘 · 中央散热焊盘 · 镀镍钯金处理 · 高导热导电胶贴片</p></div>
+                <div class="flex space-x-12"><div><h3 class="font-semibold mb-4 text-sm uppercase">快速链接</h3><ul class="space-y-2 text-gray-400 text-sm"><li><a href="#overview" class="hover:text-primary">封装总览</a></li><li><a href="#structure" class="hover:text-primary">结构组成</a></li><li><a href="#process" class="hover:text-primary">工艺流程</a></li><li><a href="#advantages" class="hover:text-primary">技术特点</a></li></ul></div><div><h3 class="font-semibold mb-4 text-sm uppercase">相关封装</h3><ul class="space-y-2 text-gray-400 text-sm"><li><a href="#" class="hover:text-primary">SOP封装</a></li><li><a href="#" class="hover:text-primary">QFP封装</a></li><li><a href="#" class="hover:text-primary">BGA封装</a></li><li><a href="#" class="hover:text-primary">CSP封装</a></li></ul></div></div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-500 text-sm"><p>&copy; 2026 QFN封装技术详解</p></div>
+        </div>
+    </footer>
+    <button id="back-to-top" class="fixed bottom-8 right-8 bg-primary text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300 z-50"><i class="fa fa-arrow-up"></i></button>
+
+    <script>
+        window.addEventListener('scroll', function() {
+            document.getElementById('navbar').classList.toggle('shadow-md', window.scrollY > 50);
+            const bt = document.getElementById('back-to-top');
+            bt.classList.toggle('opacity-100', window.scrollY > 600);
+            bt.classList.toggle('pointer-events-auto', window.scrollY > 600);
+        });
+        document.getElementById('back-to-top').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => document.getElementById('mobile-menu').classList.toggle('hidden'));
+        document.querySelectorAll('#mobile-menu a').forEach(l => l.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden')));
+        document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', function(e) {
+            e.preventDefault();
+            const t = document.querySelector(this.getAttribute('href'));
+            if (t) window.scrollTo({ top: t.offsetTop - 80, behavior: 'smooth' });
+        }));
+
+        // 3D鼠标交互
+        ['qfn-top-container', 'qfn-bottom-container'].forEach(id => {
+            const container = document.getElementById(id);
+            const chip = container?.querySelector('[id$="-chip"]');
+            if (container && chip) {
+                container.addEventListener('mousemove', function(e) {
+                    const rect = container.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const rx = ((rect.height / 2 - y) / (rect.height / 2)) * 12;
+                    const ry = ((x - rect.width / 2) / (rect.width / 2)) * 18;
+                    chip.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+                });
+                container.addEventListener('mouseleave', function() {
+                    chip.style.transform = 'rotateX(0deg) rotateY(0deg)';
+                });
+            }
+        });
+
+        // 结构动画
+        function resetStructure() {
+            document.querySelectorAll('#structure-svg .package-part').forEach(p => { p.style.opacity = '0'; if (p.id === 'die') p.style.transform = 'translateY(30px)'; else p.style.transform = ''; });
+            document.querySelectorAll('#structure-svg [id^="wire-"]').forEach(w => w.style.strokeDashoffset = '120');
+        }
+        function showAllStructure() {
+            document.querySelectorAll('#structure-svg .package-part').forEach(p => { p.style.opacity = '1'; p.style.transform = 'translateY(0)'; });
+            document.querySelectorAll('#structure-svg [id^="wire-"]').forEach(w => w.style.strokeDashoffset = '0');
+        }
+        function animateStructure() {
+            resetStructure();
+            const seq = ['#substrate', '#substrate-label', '#thermal-pad', '#thermal-label', '#io-pads-group', '#die-attach', '#die', '#bonding-wires-group', '#mold-compound', '#mold-highlight', '#annotations'];
+            seq.forEach((sel, i) => {
+                setTimeout(() => {
+                    const el = document.querySelector(sel);
+                    if (el) { el.style.opacity = '1'; if (el.id === 'die') el.style.transform = 'translateY(0)'; }
+                }, i * 300);
+            });
+            setTimeout(() => {
+                document.querySelectorAll('#structure-svg [id^="wire-"]').forEach((w, i) => setTimeout(() => { w.style.transition = 'stroke-dashoffset 0.6s'; w.style.strokeDashoffset = '0'; }, i * 100));
+            }, 1200);
+        }
+        window.addEventListener('load', () => setTimeout(animateStructure, 600));
+
+        // 工艺流程控制
+        let currentStep = 1, totalSteps = 5, isPlaying = false, playInterval;
+        function goToStep(step) {
+            if (step < 1 || step > totalSteps || step === currentStep) return;
+            document.getElementById('step-' + currentStep).classList.add('hidden');
+            document.getElementById('step-' + currentStep).classList.remove('flex');
+            document.getElementById('step-' + step).classList.remove('hidden');
+            document.getElementById('step-' + step).classList.add('flex');
+            document.querySelectorAll('.process-step-btn').forEach((b, i) => { b.classList.toggle('active', i + 1 === step);
+                b.classList.toggle('text-gray-600', i + 1 !== step); });
+            for (let i = 1; i <= totalSteps; i++) { const ind = document.getElementById('indicator-' + i);
+                ind.classList.toggle('bg-primary', i === step);
+                ind.classList.toggle('bg-gray-300', i !== step);
+                ind.style.transform = i === step ? 'scale(1.3)' : 'scale(1)'; }
+            document.getElementById('prev-step').disabled = (step === 1);
+            document.getElementById('next-step').disabled = (step === totalSteps);
+            currentStep = step;
+            triggerStepAnimation(step);
+            if (step === totalSteps && isPlaying) stopAutoPlay();
+        }
+        function triggerStepAnimation(step) {
+            setTimeout(() => {
+                if (step === 2) { const d = document.getElementById('qfn-die'),
+                        a = document.getElementById('qfn-adh'); if (d) d.style.transform = 'translateY(0px)'; if (a) a.style
+                        .opacity = '1'; } else if (step === 3) { ['qfn-w1', 'qfn-w2'].forEach((id, i) => setTimeout(() => { const w =
+                            document.getElementById(id); if (w) w.style.strokeDashoffset = '0'; }, i * 200)); } else if (step ===
+                    4) { const m = document.getElementById('qfn-mold'); if (m) setTimeout(() => m.style.transform = 'scale(1)',
+                        100); } else if (step === 5) { document.getElementById('qfn-mark').style.opacity = '1'; }
+            }, 50);
+        }
+        function stopAutoPlay() { isPlaying = false; if (playInterval) clearInterval(playInterval);
+            const btn = document.getElementById('play-animation');
+            btn.innerHTML = '<i class="fa fa-play mr-2"></i>自动播放';
+            btn.classList.remove('bg-red-500');
+            btn.classList.add('bg-primary'); }
+        document.querySelectorAll('.process-step-btn').forEach((b, i) => b.addEventListener('click', () => { stopAutoPlay(); if (i +
+                1 !== currentStep) goToStep(i + 1); }));
+        document.getElementById('prev-step').addEventListener('click', () => { stopAutoPlay(); if (currentStep > 1) goToStep(
+            currentStep - 1); });
+        document.getElementById('next-step').addEventListener('click', () => { stopAutoPlay(); if (currentStep < totalSteps)
+                goToStep(currentStep + 1); });
+        document.getElementById('play-animation').addEventListener('click', function() {
+            if (isPlaying) { stopAutoPlay(); return; }
+            if (currentStep === totalSteps) goToStep(1);
+            isPlaying = true;
+            this.innerHTML = '<i class="fa fa-pause mr-2"></i>暂停播放';
+            this.classList.remove('bg-primary');
+            this.classList.add('bg-red-500');
+            playInterval = setInterval(() => { if (currentStep < totalSteps) goToStep(currentStep + 1); else
+                stopAutoPlay(); }, 3500);
+        });
+        document.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { stopAutoPlay(); if (currentStep > 1) goToStep(
+                currentStep - 1); } else if (e.key === 'ArrowRight') { stopAutoPlay(); if (currentStep < totalSteps) goToStep(
+                currentStep + 1); } else if (e.key === ' ') { e.preventDefault();
+                document.getElementById('play-animation').click(); } });
+        document.addEventListener('DOMContentLoaded', () => { document.getElementById('step-1').classList.add('flex');
+            document.getElementById('step-1').classList.remove('hidden'); });
+    </script>
+</body>
+</html>
